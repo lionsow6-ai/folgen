@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f4f3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Folgen">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>Neue Folgen</title>
 <style>
 :root{--wand:#f1ead8;--holz:#2f4f3e;--ink:#1d211e;--leise:#5b6159;--rot:#c5301a;--gelb:#e6ee4a;--linie:#cfc6ae;--karte:#fffdf6}
@@ -12,61 +18,77 @@
 body{margin:0;background:var(--wand);color:var(--ink);font:17px/1.5 "Avenir Next",system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 header{background:var(--holz);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;border-bottom:8px solid var(--gelb)}
 header>div,main{max-width:760px;margin:auto}
-main{padding:20px 16px}
-h1{font-size:32px;line-height:1.1;margin:0}h2{font-size:22px;line-height:1.2;margin:28px 0 12px}
-p{margin:6px 0}.leise{color:var(--leise)}header .leise{color:#dbe6de}
-button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:10px 18px;background:var(--holz);color:#fff;cursor:pointer}
-button:focus-visible,textarea:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}
+main{padding:16px}
+h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:22px;line-height:1.2;margin:28px 0 12px}h3{font-size:20px;line-height:1.25;margin:0 0 4px}
+p{margin:6px 0;overflow-wrap:anywhere}.leise{color:var(--leise)}header .leise{color:#dbe6de}
+button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:10px 16px;background:var(--holz);color:#fff;cursor:pointer}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}
 button.hell{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--holz)}
 button.rot{background:var(--rot)}button:disabled{opacity:.5;cursor:default}
+.paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.paar button{padding:10px 8px}
 .liste{display:grid;gap:14px}
-.folge{display:grid;grid-template-columns:104px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--karte);color:var(--ink);padding:0;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linie)}
-.folge img,.folge .leer{width:100%;height:100%;min-height:150px;max-height:210px;object-fit:cover;background:#2b2f2c;display:block}
-.folge>span{padding:14px 14px 14px 0;font-weight:400}.folge b{display:block;font-size:20px;line-height:1.2}
+.folge{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--karte);color:var(--ink);padding:0;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linie)}
+.folge img,.folge .leer{width:100%;height:100%;min-height:120px;max-height:170px;object-fit:cover;background:#2b2f2c;display:block}
+.folge>span{padding:12px 12px 12px 0;font-weight:400}.folge b{display:block;font-size:19px;line-height:1.2}
 .marke{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:6px;background:var(--gelb);font-size:15px;font-weight:600;color:var(--ink)}
 .marke.still{background:#e2dac4}.marke.achtung{background:var(--rot);color:#fff}
-video{display:block;width:100%;max-height:68vh;background:#000;border-radius:12px;margin:14px 0}
+video{display:block;width:100%;aspect-ratio:9/16;max-height:68vh;background:#000;border-radius:12px;margin:12px 0}
 .kasten{background:var(--karte);border-radius:12px;padding:16px;margin:14px 0;box-shadow:inset 0 0 0 1px var(--linie)}
+.kasten.neu{box-shadow:inset 0 0 0 3px var(--holz)}
+.wechsel{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--holz)}
+.wechsel button{border-radius:0;background:transparent;color:var(--ink)}.wechsel button[aria-pressed=true]{background:var(--holz);color:#fff}
+.stelle+.stelle{margin-top:20px;padding-top:16px;border-top:1px solid var(--linie)}
 .reihe{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#wahl{display:grid;grid-template-columns:1fr 1fr}#wahl button{padding:10px 8px}
-textarea{width:100%;font:inherit;padding:12px;border:2px solid var(--holz);border-radius:10px;min-height:96px;background:#fff;color:var(--ink);margin:10px 0}
+textarea,input{width:100%;font:inherit;padding:12px;border:2px solid var(--holz);border-radius:10px;background:#fff;color:var(--ink);margin:10px 0}textarea{min-height:96px}
 ul{list-style:none;margin:0;padding:0}li.punkt{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--linie)}
 li.punkt>div{flex:1;overflow-wrap:anywhere}li.punkt button{min-height:44px;padding:6px 12px}
 .zeit{font-weight:700;font-variant-numeric:tabular-nums}
+.blase{border-radius:14px;padding:12px 14px;margin:10px 0;width:fit-content;max-width:88%}
+.blase.er{background:var(--holz);color:#fff;margin-left:auto;border-bottom-right-radius:4px}.blase.claude{background:var(--karte);box-shadow:inset 0 0 0 1px var(--linie);border-bottom-left-radius:4px}
+.blase small{display:block;font-size:14px;opacity:.8}
 audio{width:100%;margin-top:6px}
 .fuss{position:fixed;inset:auto 0 0;background:var(--holz);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
 .fuss button{display:block;width:100%;max-width:728px;margin:auto;font-size:19px}
 .fehler{color:var(--rot);font-weight:600}
 [hidden]{display:none!important}
-@media(min-width:700px){.folge{grid-template-columns:120px minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<header><div><h1 id="kopf">Neue Folgen</h1><p class="leise" id="unter">Anschauen und sagen, was anders soll.</p></div></header>
+<header><div><h1 id="kopf">Neue Folgen</h1><p class="leise" id="unter"></p></div></header>
 <main>
   <p id="meldung" role="status">Lädt …</p>
+  <div class="kasten" id="schluessel" hidden>
+    <label for="linkfeld">Füge hier einmal den Link ein, den du bekommen hast.</label>
+    <input id="linkfeld" autocomplete="off"><button id="linkok">Weiter</button>
+  </div>
+  <div class="kasten" id="glocke" hidden>
+    <h3>Bescheid bekommen?</h3><p id="glocketext"></p>
+    <button id="glockean">Benachrichtigungen einschalten</button>
+  </div>
   <section id="uebersicht" hidden></section>
   <section id="detail" hidden>
     <button class="hell" id="zurueck">Alle Folgen</button>
-    <video id="film" controls playsinline preload="metadata"></video>
     <div id="stand"></div>
+    <h2 id="filmtitel">Ganze Folge</h2>
+    <video id="film" controls playsinline preload="metadata"></video>
     <div id="eingabe">
-      <div class="reihe" id="wahl">
+      <div class="paar" id="wahl">
         <button id="hier">Hier etwas ändern</button>
-        <button class="hell" id="ganz">Zum ganzen Video</button>
+        <button class="hell" id="ganz">Allgemein schreiben</button>
       </div>
       <div class="kasten" id="neu" hidden>
         <p class="zeit" id="stelle"></p>
-        <textarea id="text" maxlength="1500" aria-label="Was soll anders sein?" placeholder="Was soll hier anders sein?"></textarea>
+        <textarea id="text" maxlength="1500" aria-label="Deine Nachricht" placeholder="Was soll anders sein?"></textarea>
         <div id="tonbox"></div>
-        <div class="reihe">
-          <button class="hell" id="mikro">Einsprechen</button>
-          <button id="merken">Punkt merken</button>
-          <button class="hell" id="abbruch">Abbrechen</button>
+        <button class="hell" id="mikro">Einsprechen</button>
+        <div class="paar">
+          <button class="rot" id="gleich">Abschicken</button>
+          <button class="hell" id="merken">Noch eine Stelle</button>
         </div>
         <p class="fehler" id="neufehler" role="alert"></p>
+        <button class="hell" id="abbruch">Abbrechen</button>
       </div>
-      <h2 id="ptitel" hidden>Deine Punkte</h2>
+      <h2 id="ptitel" hidden>Noch nicht abgeschickt</h2>
       <ul id="punkte"></ul>
     </div>
     <div id="verlauf"></div>
@@ -77,13 +99,16 @@ audio{width:100%;margin-top:6px}
 <script>
 {
 const $ = id => document.getElementById(id)
-const el = (tag, attrs = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), attrs); e.append(...kinder); return e }
+const el = (tag, attrs = {}, ...kinder) => { const e = Object.assign(document.createElement(tag), attrs); e.append(...kinder.filter(k => k != null && k !== '')); return e }
+const knopf = (text, klasse, tun) => el('button', { textContent: text, className: klasse, onclick: tun })
 const merk = { hol: k => { try { return localStorage.getItem(k) } catch { return null } }, setz: (k, v) => { try { localStorage.setItem(k, v); return true } catch { return false } }, weg: k => { try { localStorage.removeItem(k) } catch {} } }
 const zeit = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+const wann = d => new Date(d).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
 const cfg = window.SEITE
-let token = location.hash.slice(1)
-if (/^[0-9a-f]{48}$/.test(token)) merk.setz('zugang', token); else token = merk.hol('zugang') ?? ''
-let daten = null, offen = null, stelle = null, ton = null, rek = null, punkte = [], bild = ''
+let token = '', daten = null, offen = null, stelle = null, ton = null, rek = null, punkte = [], bild = ''
+function tokenNehmen(t) { if (!/^[0-9a-f]{48}$/.test(t)) return false; token = t; merk.setz('zugang', t); return true }
+if (!tokenNehmen(location.hash.slice(1)) && tokenNehmen(merk.hol('zugang') ?? '')) history.replaceState(null, '', location.pathname + location.search + '#' + token)  // damit das Symbol auf dem Startbildschirm den Zugang behält
+let wunschFolge = Number(new URLSearchParams(location.search).get('folge')) || 0
 
 async function rpc(name, body) {
   const r = await fetch(`${cfg.url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: cfg.key, 'content-type': 'application/json' }, body: JSON.stringify({ p_token: token, ...body }) })
@@ -93,95 +118,146 @@ async function rpc(name, body) {
 }
 const datei = p => `${cfg.url}/storage/v1/object/public/folgen/${p.split('/').map(encodeURIComponent).join('/')}`
 const wuensche = n => daten.wuensche.filter(w => w.folge === n)
+const aktuelle = () => daten.folgen.find(x => x.nummer === offen)
 const laeuft = n => wuensche(n).some(w => ['neu', 'laeuft'].includes(w.status))
 const termin = f => f.termin ? new Date(f.termin).toLocaleString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) + ' Uhr' : ''
+/** Wartet diese Folge auf ihn? Dann der Wunsch, um den es geht. */
+function fuerIhn(f) {
+  const [w] = wuensche(f.nummer)
+  if (!w || f.status !== 'offen') return null
+  if (w.status === 'rueckfrage') return w
+  if (w.status === 'antwort') return merk.hol('gelesen-' + w.id) ? null : w
+  return w.status === 'fertig' && !w.abgenommen && w.neue_fassung === f.fassung ? w : null
+}
 function marke(f) {
   if (f.status === 'eingeplant') return ['Eingeplant, nur ansehen', 'still']
-  const w = wuensche(f.nummer)[0]
-  if (w?.status === 'neu') return ['Wunsch ist angekommen', '']
-  if (w?.status === 'laeuft') return ['Wird gerade umgesetzt', '']
-  if (w?.status === 'rueckfrage') return ['Rückfrage an dich', 'achtung']
+  const [w] = wuensche(f.nummer), n = fuerIhn(f)
+  if (n) return n.status === 'rueckfrage' ? ['Frage an dich', 'achtung'] : n.status === 'antwort' ? ['Antwort für dich', ''] : ['Änderung anschauen', '']
+  if (w?.status === 'neu') return ['Nachricht ist angekommen', 'still']
+  if (w?.status === 'laeuft') return ['Claude ist dran', 'still']
   if (w?.status === 'fehler') return ['Hat gehakt, wir schauen drauf', 'achtung']
-  if (w?.status === 'fertig' && w.neue_fassung === f.fassung) return ['Neue Fassung da', '']
-  return ['Du bist dran', '']
+  if (w?.abgenommen && w.neue_fassung === f.fassung) return ['Passt', 'still']
+  return ['Noch nichts gesagt', 'still']
 }
 
 async function laden() {
   if (!cfg.url) { $('meldung').textContent = 'Die Seite ist noch nicht verbunden.'; return }
-  if (!token) { $('meldung').textContent = 'Bitte öffne den Link, den du bekommen hast.'; return }
+  $('schluessel').hidden = !!token
+  if (!token) { $('meldung').textContent = ''; return }
   try {
     const neu = await rpc('seite_laden', {})
     $('meldung').textContent = ''
-    if (JSON.stringify(neu) !== JSON.stringify(daten)) { daten = neu; zeigen() }
+    if (JSON.stringify(neu) !== JSON.stringify(daten)) { daten = neu; if (wunschFolge) { oeffnen(wunschFolge); wunschFolge = 0 } else zeigen() }
   } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Ich versuche es gleich nochmal.' }
 }
+$('linkok').onclick = () => { if (tokenNehmen($('linkfeld').value.trim().split('#').pop())) { history.replaceState(null, '', '#' + token); laden(); glocke() } else $('meldung').textContent = 'Das ist nicht der richtige Link.' }
+
+// ---- Neues: Frage, Antwort oder geänderte Stelle
+function stelleZeigen(s) {
+  const v = el('video', { controls: true, playsInline: true, preload: 'metadata', src: datei(s.nachher) })
+  const nach = knopf('Nachher', '', () => um(true)), vor = knopf('Vorher', '', () => um(false))
+  function um(neu) { nach.ariaPressed = String(neu); vor.ariaPressed = String(!neu); const z = datei(neu ? s.nachher : s.vorher); if (v.src !== z) { v.src = z; v.play().catch(() => {}) } }
+  nach.ariaPressed = 'true'; vor.ariaPressed = 'false'
+  return el('div', { className: 'stelle' }, el('p', {}, el('b', { textContent: s.was }), ` bei ${zeit(s.von)}`), s.vorher ? el('div', { className: 'wechsel' }, vor, nach) : '', v)
+}
+function neues(f, w, imDetail) {
+  const k = el('div', { className: 'kasten neu' }), titel = `Folge ${f.nummer}: ${f.titel}`
+  const auf = (s, kopf) => { if (offen !== f.nummer) oeffnen(f.nummer); neuAuf(s, kopf, true) }
+  if (w.status === 'rueckfrage') k.append(el('h3', { textContent: 'Frage an dich' }), imDetail ? '' : el('p', { className: 'leise', textContent: titel }), el('p', { textContent: w.antwort }), knopf('Antworten', 'rot', () => auf(null, 'Deine Antwort')))
+  else if (w.status === 'antwort') k.append(el('h3', { textContent: 'Antwort für dich' }), imDetail ? '' : el('p', { className: 'leise', textContent: titel }), el('p', { textContent: w.antwort }),
+    el('div', { className: 'paar' }, knopf('Alles klar', '', () => { merk.setz('gelesen-' + w.id, '1'); zeigen() }), knopf('Zurückschreiben', 'hell', () => auf(null, 'Deine Nachricht'))))
+  else {
+    const passt = knopf('Passt so', '', async () => { passt.disabled = true; try { await rpc('wunsch_abnehmen', { p_wunsch: w.id }); await laden() } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Bitte nochmal tippen.'; scrollTo(0, 0); passt.disabled = false } })
+    k.append(el('h3', { textContent: imDetail ? 'Das ist neu' : titel }), el('p', { textContent: w.antwort }), ...w.stellen.map(stelleZeigen),
+      el('div', { className: 'paar' }, passt, knopf('Noch nicht ganz', 'rot', () => auf(w.stellen[0] ? w.stellen[0].von : null, w.stellen[0] ? null : 'Was passt noch nicht?'))))
+    if (!imDetail) { const g = knopf('Ganze Folge ansehen', 'hell', () => oeffnen(f.nummer)); g.style.cssText = 'width:100%;margin-top:10px'; k.append(g) }
+  }
+  return k
+}
+
+function oeffnen(n) { const f = daten.folgen.find(x => x.nummer === n); if (!f) { offen = null; zeigen(); return } offen = n; entwurfLaden(f); neuZu(); zeigen(); scrollTo(0, 0) }
 function zeigen() {
-  const f = daten.folgen.find(x => x.nummer === offen)
+  const f = aktuelle()
   $('uebersicht').hidden = !!f; $('detail').hidden = !f
+  const dran = daten.folgen.filter(fuerIhn)
+  document.title = (dran.length ? `(${dran.length}) ` : '') + 'Neue Folgen'
   if (!f) {
     if (offen !== null) { offen = null; $('film').pause(); $('film').removeAttribute('src'); bild = '' }
-    $('kopf').textContent = 'Neue Folgen'; $('unter').textContent = 'Anschauen und sagen, was anders soll.'; $('fuss').hidden = true
-    const block = (titel, liste) => liste.length ? [el('h2', { textContent: titel }), el('div', { className: 'liste' }, ...liste.map(karte))] : []
-    $('uebersicht').replaceChildren(...block('Noch in Arbeit', daten.folgen.filter(x => x.status === 'offen')), ...block('Schon eingeplant', daten.folgen.filter(x => x.status === 'eingeplant')))
+    $('kopf').textContent = 'Neue Folgen'; $('fuss').hidden = true
+    $('unter').textContent = dran.length ? (dran.length === 1 ? 'Eine Sache wartet auf dich.' : `${dran.length} Sachen warten auf dich.`) : 'Gerade wartet nichts auf dich.'
+    const arbeit = daten.folgen.filter(x => x.status === 'offen' && laeuft(x.nummer)), rest = daten.folgen.filter(x => x.status === 'offen' && !arbeit.includes(x) && !dran.includes(x))
+    const block = (titel, liste) => liste.length ? [el('h2', { textContent: titel }), el('div', { className: 'liste' }, ...liste)] : []
+    $('uebersicht').replaceChildren(...block('Neu für dich', dran.map(x => neues(x, fuerIhn(x)))), ...block('Claude ist dran', arbeit.map(karte)), ...block('Folgen zum Anschauen', rest.map(karte)), ...block('Schon eingeplant', daten.folgen.filter(x => x.status === 'eingeplant').map(karte)))
     if (!daten.folgen.length) $('uebersicht').append(el('p', { textContent: 'Gerade ist alles online. Neue Folgen erscheinen hier von selbst.' }))
     return
   }
   $('kopf').textContent = `Folge ${f.nummer}: ${f.titel}`
   $('unter').textContent = `Fassung ${f.fassung}` + (f.termin ? `, geplant für ${termin(f)}` : '')
   if (f.video_pfad && bild !== f.video_pfad) { bild = f.video_pfad; $('film').src = datei(f.video_pfad); if (f.bild_pfad) $('film').poster = datei(f.bild_pfad) }
-  const [w] = wuensche(f.nummer), s = []
-  const kasten = (t, ...rest) => s.push(el('div', { className: 'kasten' }, el('b', { textContent: t }), ...rest.filter(Boolean).map(x => el('p', { textContent: x }))))
-  if (f.status === 'eingeplant') kasten('Diese Folge ist schon eingeplant', 'Du kannst sie ansehen. Fällt dir noch etwas auf, ruf am besten kurz an.')
-  else if (w?.status === 'neu') kasten('Dein Wunsch ist angekommen', 'Es geht los, sobald der Computer frei ist. Du kannst die Seite zumachen.')
-  else if (w?.status === 'laeuft') kasten('Wird gerade umgesetzt', 'Die neue Fassung erscheint hier von selbst.')
-  else if (w?.status === 'rueckfrage') kasten('Rückfrage an dich', w.antwort, 'Antworte unten über „Zum ganzen Video“ und schick es ab.')
-  else if (w?.status === 'fehler') kasten('Das hat noch nicht geklappt', w.antwort || 'Wir schauen uns das an.')
-  else if (w?.status === 'fertig' && w.neue_fassung === f.fassung) kasten('Neue Fassung da', w.antwort)
+  const [w] = wuensche(f.nummer), n = fuerIhn(f), s = []
+  const kasten = (t, ...rest) => s.push(el('div', { className: 'kasten' }, el('h3', { textContent: t }), ...rest.filter(Boolean).map(x => el('p', { textContent: x }))))
+  if (n) s.push(neues(f, n, true))
+  else if (f.status === 'eingeplant') kasten('Diese Folge ist schon eingeplant', 'Du kannst sie ansehen. Fällt dir noch etwas auf, ruf am besten kurz an.')
+  else if (w?.status === 'neu') kasten('Deine Nachricht ist angekommen', 'Claude schaut jede Stunde kurz nach voll rein, von 8 bis 22 Uhr. Du kannst die Seite zumachen.')
+  else if (w?.status === 'laeuft') kasten('Claude ist dran', 'Sobald etwas fertig ist, steht es hier. Danach kannst du wieder schreiben.')
+  else if (w?.status === 'fehler') kasten('Das hat noch nicht geklappt', w.antwort)
   $('stand').replaceChildren(...s)
   $('eingabe').hidden = f.status !== 'offen' || laeuft(f.nummer)
   punkteZeigen(f)
-  const alt = wuensche(f.nummer)
-  $('verlauf').replaceChildren(...(alt.length ? [el('h2', { textContent: 'Bisher gewünscht' }), ...alt.map(x => el('div', { className: 'kasten' }, el('p', { className: 'leise', textContent: `${new Date(x.erstellt).toLocaleString('de-DE', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}, zu Fassung ${x.fassung}` }), ...x.punkte.map(p => el('p', { textContent: `${p.sekunde == null ? 'Ganzes Video' : zeit(p.sekunde)}: ${p.text || '(eingesprochen, wird noch aufgeschrieben)'}` }))))] : []))
+  const blasen = wuensche(f.nummer).slice().reverse().flatMap(x => [
+    el('div', { className: 'blase er' }, el('small', { textContent: `Du, ${wann(x.erstellt)}` }), ...x.punkte.map(p => el('p', { textContent: (p.sekunde == null ? '' : `Bei ${zeit(p.sekunde)}: `) + (p.text || '(eingesprochen, wird noch aufgeschrieben)') }))),
+    x.antwort ? el('div', { className: 'blase claude' }, el('small', { textContent: `Claude${x.beendet ? ', ' + wann(x.beendet) : ''}` }), el('p', { textContent: x.antwort })) : '',
+    x.abgenommen ? el('div', { className: 'blase er' }, el('p', { textContent: 'Passt so.' })) : ''])
+  $('verlauf').replaceChildren(...(blasen.length ? [el('h2', { textContent: 'Euer Gespräch' }), ...blasen.filter(Boolean)] : []))
 }
 function karte(f) {
   const [t, k] = marke(f)
   const b = el('button', { className: 'folge' }, f.bild_pfad ? el('img', { src: datei(f.bild_pfad), alt: '' }) : el('span', { className: 'leer' }),
     el('span', {}, el('b', { textContent: `Folge ${f.nummer}: ${f.titel}` }), `Fassung ${f.fassung}` + (f.dauer ? `, ${zeit(f.dauer)} Minuten` : ''), el('br'), el('span', { className: `marke ${k}`, textContent: t }), f.termin ? el('p', { className: 'leise', textContent: termin(f) }) : ''))
-  b.onclick = () => { offen = f.nummer; entwurfLaden(f); neuZu(); zeigen(); scrollTo(0, 0) }
+  b.onclick = () => oeffnen(f.nummer)
   return b
 }
 
-// ---- Punkte sammeln (bleiben als Entwurf auf dem Gerät, falls er die Seite schließt)
+// ---- Nachricht schreiben (Stellen bleiben als Entwurf auf dem Gerät, falls er die Seite schließt)
 const schluessel = f => `entwurf-${f.nummer}-${f.fassung}`
-const aktuelle = () => daten.folgen.find(x => x.nummer === offen)
 function entwurfLaden(f) { try { punkte = JSON.parse(merk.hol(schluessel(f))) ?? [] } catch { punkte = [] } }
 function punkteZeigen(f) {
-  const an = !$('eingabe').hidden
   $('ptitel').hidden = !punkte.length
-  $('punkte').replaceChildren(...punkte.map((p, i) => {
-    const weg = el('button', { className: 'hell', textContent: 'Löschen' }); weg.onclick = () => { punkte.splice(i, 1); sichern(f) }
-    return el('li', { className: 'punkt' }, el('div', {}, el('span', { className: 'zeit', textContent: p.sekunde == null ? 'Ganzes Video' : `Bei ${zeit(p.sekunde)}` }), p.text ? el('p', { textContent: p.text }) : '', p.ton ? el('audio', { controls: true, src: p.ton }) : ''), weg)
-  }))
-  $('fuss').hidden = !an || !punkte.length || !$('neu').hidden
-  $('senden').textContent = punkte.length === 1 ? 'Diesen Punkt abschicken' : `${punkte.length} Punkte abschicken`
+  $('punkte').replaceChildren(...punkte.map((p, i) => el('li', { className: 'punkt' },
+    el('div', {}, el('span', { className: 'zeit', textContent: p.sekunde == null ? 'Allgemein' : `Bei ${zeit(p.sekunde)}` }), p.text ? el('p', { textContent: p.text }) : '', p.ton ? el('audio', { controls: true, src: p.ton }) : ''),
+    knopf('Löschen', 'hell', () => { punkte.splice(i, 1); sichern(f) }))))
+  $('fuss').hidden = $('eingabe').hidden || !punkte.length || !$('neu').hidden
+  $('senden').textContent = punkte.length === 1 ? 'Diese Stelle abschicken' : `${punkte.length} Stellen abschicken`
 }
 function sichern(f) { punkte.length ? merk.setz(schluessel(f), JSON.stringify(punkte)) : merk.weg(schluessel(f)); punkteZeigen(f) }
-function neuAuf(s) {
-  $('film').pause(); stelle = s; ton = null; $('text').value = ''; $('tonbox').replaceChildren(); $('neufehler').textContent = ''
-  $('stelle').textContent = s == null ? 'Zum ganzen Video' : `Bei ${zeit(s)}`
-  $('neu').hidden = false; $('wahl').hidden = true; $('fuss').hidden = true; $('neu').scrollIntoView({ block: 'center' })
+function neuAuf(s, kopf, oben) {
+  $(oben ? 'stand' : 'wahl').after($('neu'))          // Antwort auf eine Änderung: Feld direkt darunter
+  $('film').pause(); stelle = s; ton = null; $('text').value = ''; $('tonbox').replaceChildren(); $('neufehler').textContent = ''; $('mikro').textContent = 'Einsprechen'
+  $('stelle').textContent = kopf || (s == null ? 'Allgemein' : `Bei ${zeit(s)}`)
+  $('neu').hidden = false; $('wahl').hidden = true; $('fuss').hidden = true; $('text').focus({ preventScroll: true }); $('neu').scrollIntoView({ block: 'center' }); setTimeout(() => $('neu').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)
 }
-function neuZu() { if (rek) { rek.verwerfen = true; rek.stop() } $('neu').hidden = true; $('wahl').hidden = false; if (daten && offen !== null) punkteZeigen(aktuelle()) }
+function neuZu() { if (rek) { rek.verwerfen = true; rek.stop() } $('neu').hidden = true; $('wahl').hidden = false; $('wahl').after($('neu')); if (daten && aktuelle()) punkteZeigen(aktuelle()) }
+function uebernehmen() {
+  if (rek) { $('neufehler').textContent = 'Bitte erst die Aufnahme beenden.'; return false }
+  const text = $('text').value.trim()
+  if (!text && !ton) { $('neufehler').textContent = 'Schreib oder sprich kurz, was du meinst.'; return false }
+  if (punkte.length >= 15) { $('neufehler').textContent = 'Mehr als 15 Stellen gehen nicht auf einmal. Schick diese erst ab.'; return false }
+  punkte.push({ sekunde: stelle, text, ton }); neuZu(); sichern(aktuelle()); return true
+}
 $('hier').onclick = () => neuAuf(Math.round($('film').currentTime * 10) / 10)
 $('ganz').onclick = () => neuAuf(null)
 $('abbruch').onclick = neuZu
 $('zurueck').onclick = () => { neuZu(); offen = -1; zeigen(); scrollTo(0, 0) }
-$('merken').onclick = () => {
-  if (rek) { $('neufehler').textContent = 'Bitte erst die Aufnahme beenden.'; return }
-  const text = $('text').value.trim()
-  if (!text && !ton) { $('neufehler').textContent = 'Schreib oder sprich kurz, was anders sein soll.'; return }
-  if (punkte.length >= 15) { $('neufehler').textContent = 'Mehr als 15 Punkte gehen nicht auf einmal. Schick diese erst ab.'; return }
-  punkte.push({ sekunde: stelle, text, ton }); neuZu(); sichern(aktuelle())
+$('merken').onclick = () => { if (uebernehmen()) $('film').scrollIntoView({ block: 'center' }) }
+$('gleich').onclick = () => { if (uebernehmen()) senden() }
+$('senden').onclick = senden
+async function senden() {
+  const f = aktuelle(); $('senden').disabled = true; $('senden').textContent = 'Wird abgeschickt …'
+  try {
+    await rpc('wunsch_senden', { p_folge: f.nummer, p_fassung: f.fassung, p_punkte: punkte.map(p => ({ sekunde: p.sekunde, text: p.text, ton: p.ton ? p.ton.split(',')[1] : '' })) })
+    punkte = []; merk.weg(schluessel(f)); await laden(); scrollTo(0, 0)
+  } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Deine Nachricht ist noch da, bitte nochmal abschicken.'; scrollTo(0, 0); punkteZeigen(f) }
+  $('senden').disabled = false
 }
 $('mikro').onclick = async () => {
   if (rek) { rek.stop(); return }
@@ -201,17 +277,35 @@ $('mikro').onclick = async () => {
       l.readAsDataURL(new Blob(teile, { type: r.mimeType.split(';')[0] || 'audio/mp4' }))
     }
     $('mikro').textContent = 'Stopp 0:00'; $('mikro').className = 'rot'; r.start()
-  } catch { rek = null; $('neufehler').textContent = 'Das Mikrofon ist nicht freigegeben. Du kannst deinen Wunsch auch tippen.' }
+  } catch { rek = null; $('neufehler').textContent = 'Das Mikrofon ist nicht freigegeben. Du kannst auch tippen.' }
 }
-$('senden').onclick = async () => {
-  const f = aktuelle(); $('senden').disabled = true; $('senden').textContent = 'Wird abgeschickt …'
+
+// ---- Benachrichtigungen
+const geht = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
+const apfel = /iPhone|iPad/.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {})
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data?.folge) { wunschFolge = e.data.folge; daten = null; laden() } })
+}
+async function anmelden() {
+  const r = await navigator.serviceWorker.ready
+  const k = Uint8Array.from(atob(cfg.push.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+  const abo = await r.pushManager.getSubscription() ?? await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: k })
+  await rpc('push_anmelden', { p_abo: abo.toJSON() })
+}
+async function glocke() {
+  if (!token || !cfg.push) return
+  if (geht && Notification.permission === 'granted') { anmelden().catch(() => {}); $('glocke').hidden = true; return }
+  if (geht && Notification.permission === 'default') { $('glocketext').textContent = 'Dein Handy meldet sich, sobald eine Änderung fertig ist oder Claude eine Frage hat.'; $('glocke').hidden = false }
+  else if (!geht && apfel && !app) { $('glocketext').textContent = 'So geht es auf dem iPhone: In Safari unten auf Teilen tippen, dann „Zum Home-Bildschirm“. Öffne die Seite danach über das neue Symbol, dort kannst du es einschalten.'; $('glockean').hidden = true; $('glocke').hidden = false }
+}
+$('glockean').onclick = async () => {
   try {
-    await rpc('wunsch_senden', { p_folge: f.nummer, p_fassung: f.fassung, p_punkte: punkte.map(p => ({ sekunde: p.sekunde, text: p.text, ton: p.ton ? p.ton.split(',')[1] : '' })) })
-    punkte = []; merk.weg(schluessel(f)); await laden(); scrollTo(0, 0)
-  } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Deine Punkte sind noch da, bitte nochmal abschicken.'; scrollTo(0, 0); punkteZeigen(f) }
-  $('senden').disabled = false
+    if (await Notification.requestPermission() !== 'granted') { $('glocketext').textContent = 'Nicht eingeschaltet. Du kannst es in den Einstellungen deines Handys wieder erlauben.'; $('glockean').hidden = true; return }
+    await anmelden(); $('glocke').replaceChildren(el('p', { textContent: 'Eingeschaltet. Du bekommst jetzt Bescheid.' }))
+  } catch (e) { $('glocketext').textContent = e.sag ? e.message : 'Das hat nicht geklappt. Probier es gleich nochmal.' }
 }
-laden(); setInterval(() => { if (!document.hidden) laden() }, 20000)
+laden(); glocke(); setInterval(() => { if (!document.hidden) laden() }, 20000)
 document.addEventListener('visibilitychange', () => { if (!document.hidden) laden() })
 }
 </script>
