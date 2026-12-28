@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Neue Folgen</title>
 <style>
-:root{--wand:#f1ead8;--holz:#2f4f3e;--ink:#1d211e;--leise:#5b6159;--rot:#c5301a;--gelb:#e6ee4a;--linie:#cfc6ae;--karte:#fffdf6}
+:root{--wand:#f1ead8;--holz:#2f4f3e;--ink:#1d211e;--leise:#5b6159;--rot:#c5301a;--gelb:#e6ee4a;--linie:#cfc6ae;--karte:#fffdf6;--gruen:#14783a;--hellgruen:#dcf3e2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--wand);color:var(--ink);font:17px/1.5 "Avenir Next",system-ui,sans-serif;padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 header{background:var(--holz);color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 18px;border-bottom:8px solid var(--gelb)}
@@ -24,16 +24,22 @@ p{margin:6px 0;overflow-wrap:anywhere}.leise{color:var(--leise)}header .leise{co
 button{font:inherit;font-weight:600;border:0;border-radius:10px;min-height:48px;padding:10px 16px;background:var(--holz);color:#fff;cursor:pointer}
 button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #1b6fd0;outline-offset:2px}
 button.hell{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--holz)}
-button.rot{background:var(--rot)}button:disabled{opacity:.5;cursor:default}
+button.rot{background:var(--rot)}button.gruen{background:var(--gruen)}.breit{grid-column:1/-1;width:100%}button:disabled{opacity:.5;cursor:default}
 .paar{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.paar button{padding:10px 8px}
 .liste{display:grid;gap:14px}
 .folge{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;width:100%;text-align:left;background:var(--karte);color:var(--ink);padding:0;overflow:hidden;box-shadow:inset 0 0 0 1px var(--linie)}
 .folge img,.folge .leer{width:100%;height:100%;min-height:120px;max-height:170px;object-fit:cover;background:#2b2f2c;display:block}
 .folge>span{padding:12px 12px 12px 0;font-weight:400}.folge b{display:block;font-size:19px;line-height:1.2}
 .marke{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:6px;background:var(--gelb);font-size:15px;font-weight:600;color:var(--ink)}
-.marke.still{background:#e2dac4}.marke.achtung{background:var(--rot);color:#fff}
+.folge.fertig{background:var(--hellgruen);box-shadow:none;border:3px solid var(--gruen)}
+.tafel{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.tafel button{padding:8px 4px;line-height:1.2;background:var(--gelb);color:var(--ink)}
+.tafel b{display:block;font-size:26px;line-height:1.1}.tafel span{font-size:15px}
+.tafel .fertig{background:var(--gruen);color:#fff}.tafel .arbeit{background:#e2dac4}.tafel .frage{background:var(--rot);color:#fff}
+.marke.fertig{background:var(--gruen);color:#fff}.marke.still{background:#e2dac4}.marke.achtung{background:var(--rot);color:#fff}
 video{display:block;width:100%;aspect-ratio:9/16;max-height:68vh;background:#000;border-radius:12px;margin:12px 0}
 .kasten{background:var(--karte);border-radius:12px;padding:16px;margin:14px 0;box-shadow:inset 0 0 0 1px var(--linie)}
+.kasten.fertig{background:var(--hellgruen);box-shadow:inset 0 0 0 3px var(--gruen)}.kasten.fertig h3{color:var(--gruen)}
 .kasten.neu{box-shadow:inset 0 0 0 3px var(--holz)}
 .wechsel{display:grid;grid-template-columns:1fr 1fr;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 2px var(--holz)}
 .wechsel button{border-radius:0;background:transparent;color:var(--ink)}.wechsel button[aria-pressed=true]{background:var(--holz);color:#fff}
@@ -73,7 +79,8 @@ audio{width:100%;margin-top:6px}
     <video id="film" controls playsinline preload="metadata"></video>
     <div id="eingabe">
       <div class="paar" id="wahl">
-        <button id="hier">Hier etwas ändern</button>
+        <button class="gruen breit" id="fertig">✓ Folge ist fertig</button>
+        <button class="hell" id="hier">Hier etwas ändern</button>
         <button class="hell" id="ganz">Allgemein schreiben</button>
       </div>
       <div class="kasten" id="neu" hidden>
@@ -124,20 +131,34 @@ const termin = f => f.termin ? new Date(f.termin).toLocaleString('de-DE', { week
 /** Wartet diese Folge auf ihn? Dann der Wunsch, um den es geht. */
 function fuerIhn(f) {
   const [w] = wuensche(f.nummer)
-  if (!w || f.status !== 'offen') return null
+  if (!w || f.status !== 'offen' || istFertig(f)) return null
   if (w.status === 'rueckfrage') return w
   if (w.status === 'antwort') return merk.hol('gelesen-' + w.id) ? null : w
   return w.status === 'fertig' && !w.abgenommen && w.neue_fassung === f.fassung ? w : null
 }
-function marke(f) {
-  if (f.status === 'eingeplant') return ['Eingeplant, nur ansehen', 'still']
+/** Fertig gilt nur für die Fassung, die er gesehen hat. Eine neue Fassung ist wieder offen. */
+const istFertig = f => f.status === 'eingeplant' || (f.abgenommen_fassung === f.fassung && !laeuft(f.nummer))
+/** Der eine Stand je Folge: [Gruppe, kurzes Wort für die Tafel, Text auf der Karte] */
+function stand(f) {
+  if (f.status === 'eingeplant') return ['fertig', '✓ Fertig', '✓ Fertig und eingeplant']
   const [w] = wuensche(f.nummer), n = fuerIhn(f)
-  if (n) return n.status === 'rueckfrage' ? ['Frage an dich', 'achtung'] : n.status === 'antwort' ? ['Antwort für dich', ''] : ['Änderung anschauen', '']
-  if (w?.status === 'neu') return ['Nachricht ist angekommen', 'still']
-  if (w?.status === 'laeuft') return ['Claude ist dran', 'still']
-  if (w?.status === 'fehler') return ['Hat gehakt, wir schauen drauf', 'achtung']
-  if (w?.abgenommen && w.neue_fassung === f.fassung) return ['Passt', 'still']
-  return ['Noch nichts gesagt', 'still']
+  if (w?.status === 'neu') return ['arbeit', 'In Arbeit', 'Nachricht ist angekommen']
+  if (w?.status === 'laeuft') return ['arbeit', 'In Arbeit', 'Claude ist dran']
+  if (istFertig(f)) return ['fertig', '✓ Fertig', '✓ Fertig']
+  if (w?.status === 'fehler') return ['arbeit', 'Hakt', 'Hat gehakt, wir schauen drauf']
+  if (n) return n.status === 'rueckfrage' ? ['frage', 'Frage', 'Frage an dich'] : n.status === 'antwort' ? ['dran', 'Antwort', 'Antwort für dich'] : ['dran', 'Geändert', 'Änderung anschauen']
+  return ['dran', 'Anschauen', 'Noch anschauen']
+}
+async function abnehmen(f, ja, b) {
+  if (ja && merk.hol(schluessel(f))) { if (offen !== f.nummer) oeffnen(f.nummer); $('meldung').textContent = 'Du hast hier noch etwas nicht abgeschickt. Schick es ab oder lösch es, dann kannst du die Folge fertig melden.'; scrollTo(0, 0); return }
+  b.disabled = true
+  try {
+    await rpc('folge_abnehmen', { p_folge: f.nummer, p_fassung: f.fassung, p_fertig: ja })
+    Object.assign(f, { abgenommen_fassung: ja ? f.fassung : null, abgenommen: ja ? new Date().toISOString() : null })
+    if (ja) { neuZu(); offen = -1 }          // zurück zur Übersicht, dort ist sie jetzt grün
+    zeigen(); await laden(); if (ja) $('meldung').textContent = `Folge ${f.nummer} ist fertig.`
+  } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Bitte nochmal tippen.' }
+  b.disabled = false; scrollTo(0, 0)
 }
 
 async function laden() {
@@ -167,7 +188,7 @@ function neues(f, w, imDetail) {
   else if (w.status === 'antwort') k.append(el('h3', { textContent: 'Antwort für dich' }), imDetail ? '' : el('p', { className: 'leise', textContent: titel }), el('p', { textContent: w.antwort }),
     el('div', { className: 'paar' }, knopf('Alles klar', '', () => { merk.setz('gelesen-' + w.id, '1'); zeigen() }), knopf('Zurückschreiben', 'hell', () => auf(null, 'Deine Nachricht'))))
   else {
-    const passt = knopf('Passt so', '', async () => { passt.disabled = true; try { await rpc('wunsch_abnehmen', { p_wunsch: w.id }); await laden() } catch (e) { $('meldung').textContent = e.sag ? e.message : 'Keine Verbindung. Bitte nochmal tippen.'; scrollTo(0, 0); passt.disabled = false } })
+    const passt = knopf('✓ Passt, fertig', 'gruen', () => abnehmen(f, true, passt))
     k.append(el('h3', { textContent: imDetail ? 'Das ist neu' : titel }), el('p', { textContent: w.antwort }), ...w.stellen.map(stelleZeigen),
       el('div', { className: 'paar' }, passt, knopf('Noch nicht ganz', 'rot', () => auf(w.stellen[0] ? w.stellen[0].von : null, w.stellen[0] ? null : 'Was passt noch nicht?'))))
     if (!imDetail) { const g = knopf('Ganze Folge ansehen', 'hell', () => oeffnen(f.nummer)); g.style.cssText = 'width:100%;margin-top:10px'; k.append(g) }
@@ -175,19 +196,21 @@ function neues(f, w, imDetail) {
   return k
 }
 
-function oeffnen(n) { const f = daten.folgen.find(x => x.nummer === n); if (!f) { offen = null; zeigen(); return } offen = n; entwurfLaden(f); neuZu(); zeigen(); scrollTo(0, 0) }
+function oeffnen(n) { const f = daten.folgen.find(x => x.nummer === n); if (!f) { offen = null; zeigen(); return } offen = n; $('meldung').textContent = ''; entwurfLaden(f); neuZu(); zeigen(); scrollTo(0, 0) }
 function zeigen() {
   const f = aktuelle()
   $('uebersicht').hidden = !!f; $('detail').hidden = !f
-  const dran = daten.folgen.filter(fuerIhn)
+  const art = x => stand(x)[0], dran = daten.folgen.filter(x => ['dran', 'frage'].includes(art(x)))
   document.title = (dran.length ? `(${dran.length}) ` : '') + 'Neue Folgen'
   if (!f) {
     if (offen !== null) { offen = null; $('film').pause(); $('film').removeAttribute('src'); bild = '' }
     $('kopf').textContent = 'Neue Folgen'; $('fuss').hidden = true
-    $('unter').textContent = dran.length ? (dran.length === 1 ? 'Eine Sache wartet auf dich.' : `${dran.length} Sachen warten auf dich.`) : 'Gerade wartet nichts auf dich.'
-    const arbeit = daten.folgen.filter(x => x.status === 'offen' && laeuft(x.nummer)), rest = daten.folgen.filter(x => x.status === 'offen' && !arbeit.includes(x) && !dran.includes(x))
-    const block = (titel, liste) => liste.length ? [el('h2', { textContent: titel }), el('div', { className: 'liste' }, ...liste)] : []
-    $('uebersicht').replaceChildren(...block('Neu für dich', dran.map(x => neues(x, fuerIhn(x)))), ...block('Claude ist dran', arbeit.map(karte)), ...block('Folgen zum Anschauen', rest.map(karte)), ...block('Schon eingeplant', daten.folgen.filter(x => x.status === 'eingeplant').map(karte)))
+    const fertig = daten.folgen.filter(x => art(x) === 'fertig'), arbeit = daten.folgen.filter(x => art(x) === 'arbeit')
+    $('unter').textContent = daten.folgen.length ? `${fertig.length} von ${daten.folgen.length} fertig. ` + (dran.length ? `${dran.length} ${dran.length === 1 ? 'wartet' : 'warten'} auf dich.` : 'Gerade wartet nichts auf dich.') : ''
+    const block = (titel, liste) => liste.length ? [el('h2', { textContent: `${titel} (${liste.length})` }), el('div', { className: 'liste' }, ...liste)] : []
+    const tafel = el('div', { className: 'tafel' }, ...daten.folgen.map(x => { const b = knopf('', art(x), () => oeffnen(x.nummer)); b.append(el('b', { textContent: x.nummer }), el('span', { textContent: stand(x)[1] })); b.ariaLabel = `Folge ${x.nummer}: ${x.titel}, ${stand(x)[2]}`; return b }))
+    const zuerst = dran.filter(fuerIhn), danach = dran.filter(x => !fuerIhn(x))
+    $('uebersicht').replaceChildren(tafel, ...block('Du bist dran', [...zuerst.map(x => neues(x, fuerIhn(x))), ...danach.map(karte)]), ...block('In Arbeit', arbeit.map(karte)), ...block('Fertig', fertig.map(karte)))
     if (!daten.folgen.length) $('uebersicht').append(el('p', { textContent: 'Gerade ist alles online. Neue Folgen erscheinen hier von selbst.' }))
     return
   }
@@ -198,11 +221,15 @@ function zeigen() {
   const kasten = (t, ...rest) => s.push(el('div', { className: 'kasten' }, el('h3', { textContent: t }), ...rest.filter(Boolean).map(x => el('p', { textContent: x }))))
   if (n) s.push(neues(f, n, true))
   else if (f.status === 'eingeplant') kasten('Diese Folge ist schon eingeplant', 'Du kannst sie ansehen. Fällt dir noch etwas auf, ruf am besten kurz an.')
+  else if (istFertig(f)) {
+    const b = knopf('Doch noch etwas ändern', 'hell', () => abnehmen(f, false, b))
+    s.push(el('div', { className: 'kasten fertig' }, el('h3', { textContent: '✓ Diese Folge ist fertig' }), el('p', { textContent: `Du hast sie am ${wann(f.abgenommen)} Uhr fertig gemeldet. Für dich ist hier nichts mehr zu tun.` }), b))
+  }
   else if (w?.status === 'neu') kasten('Deine Nachricht ist angekommen', 'Claude schaut jede Stunde kurz nach voll rein, von 8 bis 22 Uhr. Du kannst die Seite zumachen.')
   else if (w?.status === 'laeuft') kasten('Claude ist dran', 'Sobald etwas fertig ist, steht es hier. Danach kannst du wieder schreiben.')
   else if (w?.status === 'fehler') kasten('Das hat noch nicht geklappt', w.antwort)
   $('stand').replaceChildren(...s)
-  $('eingabe').hidden = f.status !== 'offen' || laeuft(f.nummer)
+  $('eingabe').hidden = istFertig(f) || laeuft(f.nummer)
   punkteZeigen(f)
   const blasen = wuensche(f.nummer).slice().reverse().flatMap(x => [
     el('div', { className: 'blase er' }, el('small', { textContent: `Du, ${wann(x.erstellt)}` }), ...x.punkte.map(p => el('p', { textContent: (p.sekunde == null ? '' : `Bei ${zeit(p.sekunde)}: `) + (p.text || '(eingesprochen, wird noch aufgeschrieben)') }))),
@@ -211,9 +238,9 @@ function zeigen() {
   $('verlauf').replaceChildren(...(blasen.length ? [el('h2', { textContent: 'Euer Gespräch' }), ...blasen.filter(Boolean)] : []))
 }
 function karte(f) {
-  const [t, k] = marke(f)
-  const b = el('button', { className: 'folge' }, f.bild_pfad ? el('img', { src: datei(f.bild_pfad), alt: '' }) : el('span', { className: 'leer' }),
-    el('span', {}, el('b', { textContent: `Folge ${f.nummer}: ${f.titel}` }), `Fassung ${f.fassung}` + (f.dauer ? `, ${zeit(f.dauer)} Minuten` : ''), el('br'), el('span', { className: `marke ${k}`, textContent: t }), f.termin ? el('p', { className: 'leise', textContent: termin(f) }) : ''))
+  const [k, , t] = stand(f), farbe = { fertig: 'fertig', arbeit: 'still', frage: 'achtung' }[k] ?? ''
+  const b = el('button', { className: `folge ${k}` }, f.bild_pfad ? el('img', { src: datei(f.bild_pfad), alt: '' }) : el('span', { className: 'leer' }),
+    el('span', {}, el('b', { textContent: `Folge ${f.nummer}: ${f.titel}` }), `Fassung ${f.fassung}` + (f.dauer ? `, ${zeit(f.dauer)} Minuten` : ''), el('br'), el('span', { className: `marke ${farbe}`, textContent: t }), f.termin ? el('p', { className: 'leise', textContent: termin(f) }) : ''))
   b.onclick = () => oeffnen(f.nummer)
   return b
 }
@@ -222,7 +249,7 @@ function karte(f) {
 const schluessel = f => `entwurf-${f.nummer}-${f.fassung}`
 function entwurfLaden(f) { try { punkte = JSON.parse(merk.hol(schluessel(f))) ?? [] } catch { punkte = [] } }
 function punkteZeigen(f) {
-  $('ptitel').hidden = !punkte.length
+  $('ptitel').hidden = !punkte.length; $('fertig').hidden = !!punkte.length
   $('punkte').replaceChildren(...punkte.map((p, i) => el('li', { className: 'punkt' },
     el('div', {}, el('span', { className: 'zeit', textContent: p.sekunde == null ? 'Allgemein' : `Bei ${zeit(p.sekunde)}` }), p.text ? el('p', { textContent: p.text }) : '', p.ton ? el('audio', { controls: true, src: p.ton }) : ''),
     knopf('Löschen', 'hell', () => { punkte.splice(i, 1); sichern(f) }))))
@@ -244,6 +271,7 @@ function uebernehmen() {
   if (punkte.length >= 15) { $('neufehler').textContent = 'Mehr als 15 Stellen gehen nicht auf einmal. Schick diese erst ab.'; return false }
   punkte.push({ sekunde: stelle, text, ton }); neuZu(); sichern(aktuelle()); return true
 }
+$('fertig').onclick = () => abnehmen(aktuelle(), true, $('fertig'))
 $('hier').onclick = () => neuAuf(Math.round($('film').currentTime * 10) / 10)
 $('ganz').onclick = () => neuAuf(null)
 $('abbruch').onclick = neuZu
